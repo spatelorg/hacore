@@ -9,10 +9,11 @@ from matter_server.common.models import EventType
 import pytest
 from syrupy.assertion import SnapshotAssertion
 
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.matter.binary_sensor import (
     DISCOVERY_SCHEMAS as BINARY_SENSOR_SCHEMAS,
 )
-from homeassistant.const import EntityCategory, Platform
+from homeassistant.const import ATTR_DEVICE_CLASS, EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
@@ -70,6 +71,54 @@ async def test_occupancy_sensor(
     state = hass.states.get("binary_sensor.mock_occupancy_sensor_occupancy")
     assert state
     assert state.state == "off"
+
+
+@pytest.mark.parametrize(
+    ("attributes", "entity_id", "expected_device_class"),
+    [
+        pytest.param(
+            {},
+            "binary_sensor.eve_door_door",
+            BinarySensorDeviceClass.DOOR,
+            id="no_tag_list",
+        ),
+        pytest.param(
+            {"1/29/4": [{"mfgCode": None, "namespaceID": 0x44, "tag": 0x01}]},
+            "binary_sensor.eve_door_window",
+            BinarySensorDeviceClass.WINDOW,
+            id="window",
+        ),
+        pytest.param(
+            {"1/29/4": [{"mfgCode": None, "namespaceID": 0x44, "tag": 0x05}]},
+            "binary_sensor.eve_door_garage_door",
+            BinarySensorDeviceClass.GARAGE_DOOR,
+            id="garage_door",
+        ),
+        pytest.param(
+            {"1/29/4": [{"mfgCode": None, "namespaceID": 0x44, "tag": 0x03}]},
+            "binary_sensor.eve_door_opening",
+            BinarySensorDeviceClass.OPENING,
+            id="cabinet",
+        ),
+        pytest.param(
+            {"1/29/4": [{"mfgCode": None, "namespaceID": 0x08, "tag": 0x01}]},
+            "binary_sensor.eve_door_door",
+            BinarySensorDeviceClass.DOOR,
+            id="tag_from_unrelated_namespace",
+        ),
+    ],
+)
+@pytest.mark.parametrize("node_fixture", ["eve_contact_sensor"])
+@pytest.mark.usefixtures("matter_node")
+async def test_contact_sensor_device_class(
+    hass: HomeAssistant,
+    entity_id: str,
+    expected_device_class: BinarySensorDeviceClass,
+) -> None:
+    """Test the contact sensor device class follows the Closure semantic tag."""
+    state = hass.states.get(entity_id)
+    assert state
+    assert state.attributes[ATTR_DEVICE_CLASS] == expected_device_class
 
 
 @pytest.mark.parametrize(

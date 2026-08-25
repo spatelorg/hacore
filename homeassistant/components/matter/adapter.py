@@ -70,8 +70,13 @@ class MatterAdapter:
 
         def endpoint_added_callback(event: EventType, data: dict[str, int]) -> None:
             """Handle endpoint added event."""
-            node = self.matter_client.get_node(data["node_id"])
-            endpoint = node.endpoints[data["endpoint_id"]]
+            try:
+                node = self.matter_client.get_node(data["node_id"])
+            except KeyError:
+                return  # race condition
+            endpoint = node.endpoints.get(data["endpoint_id"])
+            if not endpoint:
+                return  # race condition
             # Ensure the bridge device (endpoint 0) is registered before a
             # bridged child endpoint resolves it as its via_device.
             device_endpoint = get_device_endpoint(endpoint)
@@ -165,8 +170,12 @@ class MatterAdapter:
     def _create_device_registry(
         self,
         endpoint: MatterEndpoint,
-    ) -> None:
-        """Create a device registry entry for a MatterNode."""
+    ) -> bool:
+        """Create a device registry entry for a MatterNode.
+
+        Returns False when the endpoint carries no basic device information and
+        therefore cannot be registered.
+        """
         server_info = cast(ServerInfoMessage, self.matter_client.server_info)
 
         # All endpoints of a composed device share a single device registry entry,
@@ -174,6 +183,17 @@ class MatterAdapter:
         endpoint = get_device_endpoint(endpoint)
 
         basic_info = endpoint.device_info
+        if basic_info is None:
+            # A bridged endpoint whose BridgedDeviceBasicInformation cluster is
+            # missing has nothing to name a device after. Skip just this
+            # endpoint: raising here would abandon the node's remaining
+            # endpoints, leaving it with no devices and no entities at all.
+            LOGGER.warning(
+                "Skipping endpoint %s of node %s: no basic device information",
+                endpoint.endpoint_id,
+                endpoint.node.node_id,
+            )
+            return False
         # use (first) DeviceType of the endpoint as fallback product name
         device_type = next(
             (
@@ -268,11 +288,13 @@ class MatterAdapter:
             serial_number=serial_number,
             via_device_id=via_device_id,
         )
+        return True
 
     def _setup_endpoint(self, endpoint: MatterEndpoint) -> None:
         """Set up a MatterEndpoint as HA Device."""
         # pre-create device registry entry
-        self._create_device_registry(endpoint)
+        if not self._create_device_registry(endpoint):
+            return
         # run platform discovery from device type instances
         for entity_info in async_discover_entities(endpoint):
             discovery_key = (

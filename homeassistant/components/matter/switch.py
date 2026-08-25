@@ -19,6 +19,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .entity import MatterEntity, MatterEntityDescription
 from .helpers import MatterConfigEntry
+from .homesensor_radar import HOMESENSOR_VENDOR_ID, OCCUPANCY_SWITCHES
 from .models import MatterDiscoverySchema
 
 EVSE_SUPPLY_STATE_MAP = {
@@ -346,4 +347,29 @@ DISCOVERY_SCHEMAS = [
         entity_class=MatterNumericSwitch,
         required_attributes=(clusters.EveCluster.Attributes.ChildLock,),
     ),
+]
+
+# Which detectors the HomeSensor boards fuse into the occupancy state they
+# report, served as manufacturer-specific attributes on the standard Occupancy
+# Sensing cluster alongside the radar tuning in number.py. Generated from the
+# same table as the firmware and the matter.js server.
+#
+# Gated on the vendor id alone, as the numbers are: both are served by every
+# profile, since the fusion is the firmware's own rather than any module's.
+DISCOVERY_SCHEMAS += [
+    MatterDiscoverySchema(
+        platform=Platform.SWITCH,
+        entity_description=MatterNumericSwitchEntityDescription(
+            key=f"HomeSensor{occupancy_switch.attribute.__name__}",
+            entity_category=EntityCategory.CONFIG,
+            translation_key=occupancy_switch.translation_key,
+            # The device stores 0 or 1 in a uint16; nothing richer is needed.
+            device_to_ha=bool,
+            ha_to_device=int,
+        ),
+        entity_class=MatterNumericSwitch,
+        required_attributes=(occupancy_switch.attribute,),
+        vendor_id=(HOMESENSOR_VENDOR_ID,),
+    )
+    for occupancy_switch in OCCUPANCY_SWITCHES
 ]

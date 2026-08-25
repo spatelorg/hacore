@@ -28,6 +28,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .entity import MatterEntity, MatterEntityDescription
 from .helpers import MatterConfigEntry
+from .homesensor_radar import HOMESENSOR_VENDOR_ID, RADAR_NUMBERS
 from .models import MatterDiscoverySchema
 
 
@@ -654,4 +655,49 @@ DISCOVERY_SCHEMAS = [
             clusters.DoorLock.Attributes.UserCodeTemporaryDisableTime,
         ),
     ),
+]
+
+# Radar tuning served by the HomeSensor boards as manufacturer-specific
+# attributes on the standard Occupancy Sensing cluster. Built rather than
+# written out because there are thirty-six of them, generated from one table
+# shared with the firmware and the matter.js server.
+#
+# Gated on the vendor id alone: a profile only serves the attributes its own
+# radar has, so a board carrying an LD1125H never matches the LD2412 schemas and
+# a future HomeSensor product needs no change here.
+DISCOVERY_SCHEMAS += [
+    MatterDiscoverySchema(
+        platform=Platform.NUMBER,
+        entity_description=MatterNumberEntityDescription(
+            key=f"HomeSensor{radar_number.attribute.__name__}",
+            entity_category=EntityCategory.CONFIG,
+            translation_key=radar_number.translation_key,
+            native_min_value=radar_number.native_min_value,
+            native_max_value=radar_number.native_max_value,
+            native_step=radar_number.native_step,
+            native_unit_of_measurement=radar_number.native_unit_of_measurement,
+            device_class=(
+                NumberDeviceClass(radar_number.device_class)
+                if radar_number.device_class
+                else None
+            ),
+            mode=NumberMode.BOX,
+            # The device keeps an integer; scale only moves the decimal point, so
+            # a distance stored in decimetres shows, and writes back, as metres.
+            device_to_ha=(
+                (lambda value, scale=radar_number.scale: value / scale)
+                if radar_number.scale != 1
+                else None
+            ),
+            ha_to_device=(
+                (lambda value, scale=radar_number.scale: round(value * scale))
+                if radar_number.scale != 1
+                else None
+            ),
+        ),
+        entity_class=MatterNumber,
+        required_attributes=(radar_number.attribute,),
+        vendor_id=(HOMESENSOR_VENDOR_ID,),
+    )
+    for radar_number in RADAR_NUMBERS
 ]

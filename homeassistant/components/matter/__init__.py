@@ -52,6 +52,14 @@ from .helpers import (
 from .models import MatterDeviceInfo
 from .services import async_setup_services
 
+# Imported for its import-time side effect: it teaches the client to decode the
+# HomeSensor boards' manufacturer-specific Occupancy Sensing attributes. This has
+# to run before start_listening, which is why it is not left to the number
+# platform - platforms are only forwarded once the client is already subscribed,
+# and an attribute the client cannot decode aborts the entire subscription
+# rather than being skipped.
+from . import homesensor_radar  # noqa: F401  isort:skip
+
 if TYPE_CHECKING:
     from matter_ble_proxy import MatterBleProxy
 
