@@ -1,0 +1,66 @@
+# Tests this fork's integrations, boots the matching Home Assistant image with them and attaches the result to a
+# GitHub release. Runs on tags like custom-2026.12.4.1, which the release tool pushes.
+name: Custom release
+
+on:
+  push:
+    tags: ["custom-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.repository_owner == 'spatelorg'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -q uv
+      - name: Install
+        run: custom/install_test_env.sh
+      - name: Test the integrations this fork changes
+        run: |
+          tests=$(python3 custom/stage.py --list-components | sed 's#^#tests/components/#')
+          .venv/bin/python -m pytest -q -n auto --dist loadfile $tests
+
+  bundle:
+    if: github.repository_owner == 'spatelorg'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Stage
+        run: python3 custom/stage.py --out bundle
+      - name: Boot Home Assistant with the bundle
+        run: custom/smoke.sh bundle
+      - name: Pack
+        run: tar czf ha-custom-bundle.tar.gz -C bundle .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bundle
+          path: ha-custom-bundle.tar.gz
+
+  release:
+    needs: [test, bundle]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: bundle
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ha-custom-bundle.tar.gz -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Custom Home Assistant integrations, with the dashboard and Matter extensions they were tested with."
