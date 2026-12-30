@@ -61,6 +61,10 @@ CONF_GITHUB_TOKEN = "github_token"
 
 DEV_ARTIFACTS_DIR = "development_artifacts"
 
+# This fork's dashboard, pinned in custom/release.json and shipped inside the integration.
+PINNED_FRONTEND = pathlib.Path(__file__).parent / "hass_frontend"
+HAS_PINNED_FRONTEND = PINNED_FRONTEND.is_dir()
+
 
 DATA_PANELS: HassKey[dict[str, Panel]] = HassKey("frontend_panels")
 DATA_EXTRA_MODULE_URL: HassKey[UrlManager] = HassKey("frontend_extra_module_url")
@@ -337,6 +341,8 @@ def _frontend_root(dev_repo_path: str | None) -> pathlib.Path:
     """Return root path to the frontend files."""
     if dev_repo_path is not None:
         return pathlib.Path(dev_repo_path) / "hass_frontend"
+    if HAS_PINNED_FRONTEND:
+        return PINNED_FRONTEND
     # Keep import here so that we can import frontend without installing reqs
     import hass_frontend  # noqa: PLC0415
 
