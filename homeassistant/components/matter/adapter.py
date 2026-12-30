@@ -20,6 +20,9 @@ if TYPE_CHECKING:
     from matter_server.client import MatterClient
     from matter_server.client.models.node import MatterEndpoint, MatterNode
 
+DEVICE_LOCATION_ATTRIBUTE_ID = 0x0017
+LOCATION_NAME_FIELD_ID = "0"
+
 
 def get_clean_name(name: str | None) -> str | None:
     """Strip spaces and null char from the name."""
@@ -27,6 +30,26 @@ def get_clean_name(name: str | None) -> str | None:
         return name
     name = name.replace("\x00", "")
     return name.strip() or None
+
+
+def get_device_location_name(endpoint: MatterEndpoint) -> str | None:
+    """Return the location name from the Matter DeviceLocation attribute."""
+    basic_info = endpoint.device_info
+    if isinstance(basic_info, clusters.BridgedDeviceBasicInformation):
+        endpoint_id = endpoint.endpoint_id
+        cluster_id = clusters.BridgedDeviceBasicInformation.id
+    else:
+        endpoint_id = 0
+        cluster_id = clusters.BasicInformation.id
+
+    # Read the raw value until the generated Python cluster models expose the
+    # Matter 1.6 DeviceLocation attribute sent by matter.js.
+    attribute_path = f"{endpoint_id}/{cluster_id}/{DEVICE_LOCATION_ATTRIBUTE_ID}"
+    device_location = endpoint.node.node_data.attributes.get(attribute_path)
+    if not isinstance(device_location, dict):
+        return None
+    location_name = device_location.get(LOCATION_NAME_FIELD_ID)
+    return get_clean_name(location_name) if isinstance(location_name, str) else None
 
 
 class MatterAdapter:
@@ -286,6 +309,7 @@ class MatterAdapter:
             model=model_name,
             model_id=model_id,
             serial_number=serial_number,
+            suggested_area=get_device_location_name(endpoint),
             via_device_id=via_device_id,
         )
         return True
