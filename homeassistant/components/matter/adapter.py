@@ -43,6 +43,9 @@ if TYPE_CHECKING:
 # name, or None for both when they are on the node (or bridged) device.
 type ChildDevicePlacement = tuple[int | None, ChildDeviceName | None]
 
+DEVICE_LOCATION_ATTRIBUTE_ID = 0x0017
+LOCATION_NAME_FIELD_ID = "0"
+
 
 def _get_child_device_placement(endpoint: MatterEndpoint) -> ChildDevicePlacement:
     """Return where the entities of the endpoint belong."""
@@ -150,6 +153,28 @@ def _child_device_endpoint_id(child_device: dr.ChildDeviceEntry) -> int | None:
         return None
     endpoint_part = device_id.rsplit("-", 1)[-1]
     return int(endpoint_part) if endpoint_part.isdigit() else None
+
+
+def get_device_location_name(endpoint: MatterEndpoint) -> str | None:
+    """Return the location name from the Matter DeviceLocation attribute."""
+    if endpoint.is_bridged_device or isinstance(
+        endpoint.device_info, clusters.BridgedDeviceBasicInformation
+    ):
+        # Without a location of its own, the bridge's location says nothing about it.
+        endpoint_id = endpoint.endpoint_id
+        cluster_id = clusters.BridgedDeviceBasicInformation.id
+    else:
+        endpoint_id = 0
+        cluster_id = clusters.BasicInformation.id
+
+    # Read the raw value until the generated Python cluster models expose the
+    # Matter 1.6 DeviceLocation attribute sent by matter.js.
+    attribute_path = f"{endpoint_id}/{cluster_id}/{DEVICE_LOCATION_ATTRIBUTE_ID}"
+    device_location = endpoint.node.node_data.attributes.get(attribute_path)
+    if not isinstance(device_location, dict):
+        return None
+    location_name = device_location.get(LOCATION_NAME_FIELD_ID)
+    return get_clean_name(location_name) if isinstance(location_name, str) else None
 
 
 def get_suggested_area(endpoint: MatterEndpoint) -> str | None:
@@ -682,7 +707,9 @@ class MatterAdapter:
             model=model_name,
             model_id=model_id,
             serial_number=serial_number,
-            suggested_area=get_suggested_area(endpoint),
+            suggested_area=(
+                get_suggested_area(endpoint) or get_device_location_name(endpoint)
+            ),
             via_device_id=via_device_id,
         )
 

@@ -8,7 +8,10 @@ from matter_server.common.models import EventType
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from homeassistant.components.matter.adapter import get_suggested_area
+from homeassistant.components.matter.adapter import (
+    get_device_location_name,
+    get_suggested_area,
+)
 from homeassistant.components.matter.const import DOMAIN, ID_TYPE_DEVICE_ID
 from homeassistant.components.matter.helpers import get_child_device_id, get_device_id
 from homeassistant.components.matter.semantic_tags import (
@@ -2321,3 +2324,56 @@ async def test_endpoint_without_basic_info_does_not_abandon_node(
             )
             is not None
         )
+
+
+@pytest.mark.parametrize(
+    ("node_fixture", "attributes", "endpoint_id", "location_name"),
+    [
+        (
+            "mock_onoff_light",
+            {"0/40/23": {"0": " Living Room ", "1": 0, "2": 52}},
+            0,
+            "Living Room",
+        ),
+        (
+            "atios_knx_bridge",
+            {"29/57/23": {"0": "Kitchen", "1": 0, "2": 47}},
+            29,
+            "Kitchen",
+        ),
+        # The room of the bridge's Actions cluster wins over the device location.
+        (
+            "mock_bridge_rooms",
+            {"2/57/23": {"0": "Kitchen", "1": 0, "2": 47}},
+            2,
+            "Living Room",
+        ),
+    ],
+    ids=["node", "bridged-device", "room-takes-precedence"],
+)
+async def test_device_location_used_as_suggested_area(
+    hass: HomeAssistant,
+    area_registry: ar.AreaRegistry,
+    device_registry: dr.DeviceRegistry,
+    matter_client: MagicMock,
+    matter_node: MatterNode,
+    endpoint_id: int,
+    location_name: str,
+) -> None:
+    """Test the Matter device location is used as the suggested area."""
+    entry = device_registry.async_get_device_by_identifier(
+        identifier_for(matter_client, matter_node, endpoint_id),
+        hass.config_entries.async_entries(DOMAIN)[0].entry_id,
+    )
+    assert entry is not None
+
+    area = area_registry.async_get_area_by_name(location_name)
+    assert area is not None
+    assert entry.area_id == area.id
+
+
+def test_bridge_location_not_used_for_bridged_device() -> None:
+    """Test a bridged device without its own location does not get the bridge's."""
+    endpoint = MagicMock(endpoint_id=5, is_bridged_device=True, device_info=None)
+    endpoint.node.node_data.attributes = {"0/40/23": {"0": "Garage"}}
+    assert get_device_location_name(endpoint) is None
