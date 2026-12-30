@@ -63,6 +63,7 @@ async def test_validation(
         "battery_from_solar",
         "battery_to_home",
         "solar_production",
+        "ev_charging",
     ):
         hass.states.async_set(
             f"sensor.{key}",
@@ -89,12 +90,13 @@ async def test_validation(
                     "stat_energy_to_home": "sensor.battery_to_home",
                 },
                 {"type": "solar", "stat_energy_from": "sensor.solar_production"},
+                {"type": "ev", "stat_energy_from": "sensor.ev_charging"},
             ],
             "device_consumption": [{"stat_consumption": "sensor.device_cons"}],
         }
     )
     assert (await validate.async_validate(hass)).as_dict() == {
-        "energy_sources": [[], [], []],
+        "energy_sources": [[], [], [], []],
         "device_consumption": [[]],
         "device_consumption_gas": [],
         "device_consumption_water": [],

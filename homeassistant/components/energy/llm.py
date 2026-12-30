@@ -36,6 +36,7 @@ _SOURCE_KEYS = {
     "gas": "gas_sources",
     "water": "water_sources",
     "home": "home_sources",
+    "ev": "ev_sources",
 }
 _DEVICE_KEYS = (
     "device_consumption",
@@ -113,6 +114,11 @@ _HOME_SOURCE: VolDictType = {
     probatio.Optional("stat_rate"): str,
     probatio.Optional("name"): str,
 }
+_EV_SOURCE: VolDictType = {
+    probatio.Required("stat_energy_from"): str,
+    probatio.Optional("stat_rate"): str,
+    probatio.Optional("name"): str,
+}
 _DEVICE_DESCRIPTION = (
     "devices. stat_consumption is the meter of the device, included_in_stat the "
     "stat_consumption of a device whose meter also measures this device."
@@ -170,6 +176,13 @@ _PARAMETERS = probatio.Schema(
             ),
         ): [_HOME_SOURCE],
         probatio.Optional(
+            "ev_sources",
+            description=(
+                "Electric vehicle chargers. stat_energy_from is the meter of the "
+                "energy used to charge."
+            ),
+        ): [_EV_SOURCE],
+        probatio.Optional(
             "device_consumption", description=f"Electricity {_DEVICE_DESCRIPTION}"
         ): [DEVICE_CONSUMPTION_SCHEMA],
         probatio.Optional(
@@ -214,8 +227,8 @@ class GetPreferencesTool(Tool):
     title = "Get energy preferences"
     description = (
         "Get the energy preferences that the energy dashboard uses: the grid, "
-        "solar, battery, gas, water and home energy sources, and the devices that "
-        "track their electricity, water and gas consumption."
+        "solar, battery, gas, water, home and EV energy sources, and the devices "
+        "that track their electricity, water and gas consumption."
     )
     annotations = ToolAnnotations(
         read_only=True, destructive=False, idempotent=True, open_world=False

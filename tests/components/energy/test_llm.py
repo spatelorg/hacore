@@ -44,6 +44,7 @@ EMPTY_PREFERENCES = {
     "gas_sources": [],
     "water_sources": [],
     "home_sources": [],
+    "ev_sources": [],
     "device_consumption": [],
     "device_consumption_water": [],
     "device_consumption_gas": [],
@@ -148,6 +149,7 @@ def _fields(schema: Any) -> set[str]:
         ("gas_sources", data.GAS_SOURCE_SCHEMA, None),
         ("water_sources", data.WATER_SOURCE_SCHEMA, None),
         ("home_sources", data.HOME_SOURCE_SCHEMA, None),
+        ("ev_sources", data.EV_SOURCE_SCHEMA, None),
     ],
 )
 async def test_update_parameters_declare_all_fields(
