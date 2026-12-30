@@ -182,6 +182,9 @@
       },
       "water_leak": {
         "name": "Water leak"
+      },
+      "tplink_cloud_connection": {
+        "name": "Cloud connection"
       }
     },
     "button": {
@@ -208,6 +211,9 @@
       },
       "temporary_mute_request": {
         "name": "Temporary mute"
+      },
+      "tplink_reboot": {
+        "name": "Reboot"
       }
     },
     "camera": {
@@ -473,6 +479,33 @@
       },
       "radar_static_sensitivity_gate_13": {
         "name": "Radar static sensitivity gate 13"
+      },
+      "tplink_poll_interval": {
+        "name": "Poll interval"
+      },
+      "tplink_pir_threshold": {
+        "name": "Motion sensor threshold"
+      },
+      "tplink_pir_inactivity": {
+        "name": "Motion inactivity timeout"
+      },
+      "tplink_minimum_dimming_level": {
+        "name": "Minimum dimming level"
+      },
+      "tplink_fade_off_time": {
+        "name": "Fade-off time"
+      },
+      "tplink_fade_on_time": {
+        "name": "Fade-on time"
+      },
+      "tplink_gentle_off_time": {
+        "name": "Gentle-off time"
+      },
+      "tplink_gentle_on_time": {
+        "name": "Gentle-on time"
+      },
+      "tplink_dimmer_ramp_rate": {
+        "name": "Dimmer ramp rate"
       }
     },
     "select": {
@@ -601,6 +634,9 @@
       },
       "water_heater_mode": {
         "name": "Water heater mode"
+      },
+      "tplink_pir_range": {
+        "name": "Motion sensor range"
       }
     },
     "sensor": {
@@ -901,6 +937,42 @@
       },
       "window_covering_target_position": {
         "name": "Target opening position"
+      },
+      "tplink_ambient_light": {
+        "name": "Ambient light"
+      },
+      "tplink_on_time": {
+        "name": "On time"
+      },
+      "tplink_pir_adc_value": {
+        "name": "PIR ADC value"
+      },
+      "tplink_pir_adc_min": {
+        "name": "PIR ADC minimum"
+      },
+      "tplink_pir_adc_mid": {
+        "name": "PIR ADC midpoint"
+      },
+      "tplink_pir_adc_max": {
+        "name": "PIR ADC maximum"
+      },
+      "tplink_pir_value": {
+        "name": "PIR value"
+      },
+      "tplink_pir_percent": {
+        "name": "PIR percentage"
+      },
+      "tplink_rssi": {
+        "name": "Wi-Fi signal strength"
+      },
+      "tplink_consecutive_failures": {
+        "name": "Consecutive poll failures"
+      },
+      "tplink_total_failures": {
+        "name": "Total poll failures"
+      },
+      "tplink_poll_latency": {
+        "name": "Poll latency"
       }
     },
     "siren": {
@@ -953,6 +1025,15 @@
       },
       "radar_enabled": {
         "name": "Radar detector"
+      },
+      "tplink_led": {
+        "name": "LED"
+      },
+      "tplink_pir_enabled": {
+        "name": "PIR sensor"
+      },
+      "tplink_ambient_light_enabled": {
+        "name": "Ambient light sensor"
       }
     },
     "update": {
