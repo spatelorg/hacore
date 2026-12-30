@@ -226,8 +226,13 @@ class MatterAdapter:
 
         def endpoint_added_callback(event: EventType, data: dict[str, int]) -> None:
             """Handle endpoint added event."""
-            node = self.matter_client.get_node(data["node_id"])
-            endpoint = node.endpoints[data["endpoint_id"]]
+            try:
+                node = self.matter_client.get_node(data["node_id"])
+            except KeyError:
+                return  # race condition
+            endpoint = node.endpoints.get(data["endpoint_id"])
+            if not endpoint:
+                return  # race condition
             # Ensure the bridge device (endpoint 0) is registered before a
             # bridged child endpoint resolves it as its via_device.
             device_endpoint = get_device_endpoint(endpoint)

@@ -2,6 +2,7 @@
 
 from unittest.mock import MagicMock, patch
 
+from chip.clusters import Objects as clusters
 from matter_server.client.models.node import MatterNode
 from matter_server.common.models import EventType
 import pytest
@@ -2257,3 +2258,66 @@ async def test_device_registry_bridged_device_split_off_with_changed_bridge_seri
     assert bridged_entry.id != bridge_entry.id
     assert bridged_entry.via_device_id == bridge_entry.id
     assert (DOMAIN, "serial_glg5mxh") in bridged_entry.identifiers
+
+
+async def test_endpoint_added_ignores_unknown_node_and_endpoint(
+    hass: HomeAssistant,
+    matter_client: MagicMock,
+    device_registry: dr.DeviceRegistry,
+    integration: MockConfigEntry,
+) -> None:
+    """Test an ENDPOINT_ADDED event for something the client lacks is dropped.
+
+    The server can announce an endpoint before the client's node object holds
+    it, and can announce one for a node the client has already dropped. The
+    callback runs inside the client's event dispatch, so raising there escapes
+    start_listening and tears the connection down for every node, not just this
+    one.
+    """
+    node = create_node_from_fixture("mock_onoff_light")
+    matter_client.get_node.return_value = node
+    device_count = len(device_registry.devices)
+
+    # An endpoint the node does not have.
+    fire_endpoint_event(matter_client, EventType.ENDPOINT_ADDED, node, 99)
+    await hass.async_block_till_done()
+
+    # A node the client does not know.
+    matter_client.get_node.side_effect = KeyError(node.node_id)
+    fire_endpoint_event(matter_client, EventType.ENDPOINT_ADDED, node, 1)
+    await hass.async_block_till_done()
+
+    assert len(device_registry.devices) == device_count
+
+
+async def test_endpoint_without_basic_info_does_not_abandon_node(
+    hass: HomeAssistant,
+    matter_client: MagicMock,
+    device_registry: dr.DeviceRegistry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test a bridged endpoint with no basic device information is set up.
+
+    MatterEndpoint.device_info returns None for a bridged endpoint whose
+    BridgedDeviceBasicInformation cluster is absent. Raising on that None would
+    make _setup_node abandon every endpoint of the node not reached yet.
+    """
+    node = create_node_from_fixture("mock_composed_bridge")
+    del node.endpoints[2].clusters[clusters.BridgedDeviceBasicInformation.id]
+    matter_client.get_nodes.return_value = [node]
+
+    config_entry = MockConfigEntry(
+        domain=DOMAIN, data={"url": "http://mock-matter-server-url"}
+    )
+    config_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert "Error setting up node" not in caplog.text
+    for endpoint_id in (0, 2):
+        assert (
+            device_registry.async_get_device_by_identifier(
+                identifier_for(matter_client, node, endpoint_id), config_entry.entry_id
+            )
+            is not None
+        )
