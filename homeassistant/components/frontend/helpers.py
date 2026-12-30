@@ -168,6 +168,11 @@ MANIFEST_JSON = Manifest(
         ],
     }
 )
+if not __name__.startswith("homeassistant."):
+    # Shipped as a custom integration: update the object that mobile_app reads.
+    from homeassistant.components.frontend.helpers import (  # noqa: PLC0415, RUF100
+        MANIFEST_JSON,  # noqa: F811, RUF100
+    )
 
 
 def validate_selected_theme(theme: str) -> str:
