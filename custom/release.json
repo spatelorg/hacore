@@ -1,0 +1,12 @@
+{
+  "frontend": {
+    "version": "20261125.7+custom.2",
+    "url": "https://github.com/spatelorg/ha-frontend/releases/download/custom-2026.12.4.2/home_assistant_frontend-20261125.7%2Bcustom.2-py3-none-any.whl",
+    "sha256": "7c37c4f093aa308cdce4b88e1f4c056f90ac774bfda33056ec6155aaefc8483f"
+  },
+  "matter_server": {
+    "version": "1.6.2-custom.3",
+    "url": "https://github.com/spatelorg/matterjs-server/releases/download/custom-2026.12.4.3/matter-server.tgz",
+    "sha256": "27fabd414656f0c0a94a757ee2c345db92ee58289a8e8ba63f5bb1cf1df37742"
+  }
+}
