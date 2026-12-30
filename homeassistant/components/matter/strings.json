@@ -365,6 +365,114 @@
       },
       "wrong_code_entry_limit": {
         "name": "Wrong code limit"
+      },
+      "radar_hold_time": {
+        "name": "Radar hold time"
+      },
+      "radar_max_distance": {
+        "name": "Radar maximum distance"
+      },
+      "radar_threshold_near": {
+        "name": "Radar threshold 0-2.8 m"
+      },
+      "radar_threshold_mid": {
+        "name": "Radar threshold 2.8-8 m"
+      },
+      "radar_threshold_far": {
+        "name": "Radar threshold beyond 8 m"
+      },
+      "radar_minimum_gate": {
+        "name": "Radar minimum gate"
+      },
+      "radar_maximum_gate": {
+        "name": "Radar maximum gate"
+      },
+      "radar_absence_delay": {
+        "name": "Radar absence delay"
+      },
+      "radar_motion_sensitivity_gate_0": {
+        "name": "Radar motion sensitivity gate 0"
+      },
+      "radar_motion_sensitivity_gate_1": {
+        "name": "Radar motion sensitivity gate 1"
+      },
+      "radar_motion_sensitivity_gate_2": {
+        "name": "Radar motion sensitivity gate 2"
+      },
+      "radar_motion_sensitivity_gate_3": {
+        "name": "Radar motion sensitivity gate 3"
+      },
+      "radar_motion_sensitivity_gate_4": {
+        "name": "Radar motion sensitivity gate 4"
+      },
+      "radar_motion_sensitivity_gate_5": {
+        "name": "Radar motion sensitivity gate 5"
+      },
+      "radar_motion_sensitivity_gate_6": {
+        "name": "Radar motion sensitivity gate 6"
+      },
+      "radar_motion_sensitivity_gate_7": {
+        "name": "Radar motion sensitivity gate 7"
+      },
+      "radar_motion_sensitivity_gate_8": {
+        "name": "Radar motion sensitivity gate 8"
+      },
+      "radar_motion_sensitivity_gate_9": {
+        "name": "Radar motion sensitivity gate 9"
+      },
+      "radar_motion_sensitivity_gate_10": {
+        "name": "Radar motion sensitivity gate 10"
+      },
+      "radar_motion_sensitivity_gate_11": {
+        "name": "Radar motion sensitivity gate 11"
+      },
+      "radar_motion_sensitivity_gate_12": {
+        "name": "Radar motion sensitivity gate 12"
+      },
+      "radar_motion_sensitivity_gate_13": {
+        "name": "Radar motion sensitivity gate 13"
+      },
+      "radar_static_sensitivity_gate_0": {
+        "name": "Radar static sensitivity gate 0"
+      },
+      "radar_static_sensitivity_gate_1": {
+        "name": "Radar static sensitivity gate 1"
+      },
+      "radar_static_sensitivity_gate_2": {
+        "name": "Radar static sensitivity gate 2"
+      },
+      "radar_static_sensitivity_gate_3": {
+        "name": "Radar static sensitivity gate 3"
+      },
+      "radar_static_sensitivity_gate_4": {
+        "name": "Radar static sensitivity gate 4"
+      },
+      "radar_static_sensitivity_gate_5": {
+        "name": "Radar static sensitivity gate 5"
+      },
+      "radar_static_sensitivity_gate_6": {
+        "name": "Radar static sensitivity gate 6"
+      },
+      "radar_static_sensitivity_gate_7": {
+        "name": "Radar static sensitivity gate 7"
+      },
+      "radar_static_sensitivity_gate_8": {
+        "name": "Radar static sensitivity gate 8"
+      },
+      "radar_static_sensitivity_gate_9": {
+        "name": "Radar static sensitivity gate 9"
+      },
+      "radar_static_sensitivity_gate_10": {
+        "name": "Radar static sensitivity gate 10"
+      },
+      "radar_static_sensitivity_gate_11": {
+        "name": "Radar static sensitivity gate 11"
+      },
+      "radar_static_sensitivity_gate_12": {
+        "name": "Radar static sensitivity gate 12"
+      },
+      "radar_static_sensitivity_gate_13": {
+        "name": "Radar static sensitivity gate 13"
       }
     },
     "select": {
@@ -839,6 +947,12 @@
       },
       "visual_alarm_enabled": {
         "name": "Visual alarm enabled"
+      },
+      "pir_enabled": {
+        "name": "PIR detector"
+      },
+      "radar_enabled": {
+        "name": "Radar detector"
       }
     },
     "update": {

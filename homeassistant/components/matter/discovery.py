@@ -14,6 +14,7 @@ from .camera import DISCOVERY_SCHEMAS as CAMERA_SCHEMAS
 from .climate import DISCOVERY_SCHEMAS as CLIMATE_SENSOR_SCHEMAS
 from .const import CLUSTER_REVISION_ATTRIBUTE_ID, FEATUREMAP_ATTRIBUTE_ID
 from .cover import DISCOVERY_SCHEMAS as COVER_SCHEMAS
+from .custom import get_discovery_schemas
 from .event import DISCOVERY_SCHEMAS as EVENT_SCHEMAS
 from .fan import DISCOVERY_SCHEMAS as FAN_SCHEMAS
 from .light import DISCOVERY_SCHEMAS as LIGHT_SCHEMAS
@@ -49,6 +50,8 @@ DISCOVERY_SCHEMAS: dict[Platform, list[MatterDiscoverySchema]] = {
     Platform.VALVE: VALVE_SCHEMAS,
     Platform.WATER_HEATER: WATER_HEATER_SCHEMAS,
 }
+for _platform, _schemas in get_discovery_schemas().items():
+    DISCOVERY_SCHEMAS[_platform] = [*DISCOVERY_SCHEMAS[_platform], *_schemas]
 SUPPORTED_PLATFORMS = tuple(DISCOVERY_SCHEMAS)
 
 
