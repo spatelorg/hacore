@@ -1,6 +1,7 @@
 """Matter binary sensors."""
 
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import TYPE_CHECKING, cast, override
 
 from chip.clusters import Objects as clusters
@@ -59,10 +60,54 @@ class MatterBinarySensor(MatterEntity, BinarySensorEntity):
         self._attr_is_on = value
 
 
+class _ClosureTag(IntEnum):
+    """Semantic tags of the Closure namespace, added in Matter 1.5."""
+
+    COVERING = 0x00
+    WINDOW = 0x01
+    BARRIER = 0x02
+    CABINET = 0x03
+    GATE = 0x04
+    GARAGE_DOOR = 0x05
+    DOOR = 0x06
+
+
+_CLOSURE_TAG_DEVICE_CLASS = {
+    _ClosureTag.COVERING: BinarySensorDeviceClass.OPENING,
+    _ClosureTag.WINDOW: BinarySensorDeviceClass.WINDOW,
+    _ClosureTag.BARRIER: BinarySensorDeviceClass.OPENING,
+    _ClosureTag.CABINET: BinarySensorDeviceClass.OPENING,
+    _ClosureTag.GATE: BinarySensorDeviceClass.DOOR,
+    _ClosureTag.GARAGE_DOOR: BinarySensorDeviceClass.GARAGE_DOOR,
+    _ClosureTag.DOOR: BinarySensorDeviceClass.DOOR,
+}
+
+
 class MatterContactSensor(MatterBinarySensor):
     """Representation of a Matter contact (door/window) sensor as the device's primary entity."""
 
     _platform_translation_key = "door"
+
+    @callback
+    @override
+    def _update_from_device(self) -> None:
+        """Update from device."""
+        super()._update_from_device()
+        # The Contact Sensor device type does not say what kind of opening it
+        # guards, so the Closure semantic tag is the only hint available.
+        tags: list[clusters.Globals.Structs.semtag] = (
+            self.get_matter_attribute_value(clusters.Descriptor.Attributes.TagList)
+            or []
+        )
+        self._attr_device_class = next(
+            (
+                device_class
+                for tag in tags
+                if tag.namespaceID == clusters.Globals.Enums.namespace.kClosure
+                and (device_class := _CLOSURE_TAG_DEVICE_CLASS.get(tag.tag))
+            ),
+            BinarySensorDeviceClass.DOOR,
+        )
 
 
 _PUMP_STATUS = clusters.PumpConfigurationAndControl.Bitmaps.PumpStatusBitmap
